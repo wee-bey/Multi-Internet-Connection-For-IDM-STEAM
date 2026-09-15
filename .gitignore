@@ -1,0 +1,8 @@
+build/
+*.exe
+*.zip
+*.tmp
+probe.txt
+setup-checks-*/
+*-before-setup.xml
+proxyconfig.duallink-backup.xml
