@@ -13,7 +13,7 @@ No external bonding server, subscription, network driver, or Windows-wide proxy 
 ## What it can do
 
 - Select active Ethernet and Wi-Fi adapters and view traffic on each connection.
-- Distribute new download connections across selected adapters.
+- Distribute new download connections across selected adapters, favoring the one with the fewest in progress.
 - Configure installed IDM and Steam using **Setup now**.
 - Save previous settings on the receiving PC and restore them later.
 - Switch to one selected adapter for sites that reject downloads from multiple public IP addresses.
@@ -92,6 +92,8 @@ Performance depends on server limits, individual link speeds, download segmentat
 
 **A site rejects the download:** pause it, select one adapter, then resume. Unchecking **Combine selected connections** uses the first checked adapter.
 
+**An adapter is connected but has no internet:** new connections move to another selected adapter after 1.5 seconds. After two failures in a row for the same server, that adapter is skipped for up to 30 seconds and then tried again.
+
 **An adapter disappears or its address changes:** restart DualLink to refresh adapter detection.
 
 **The local proxy cannot start:** close another copy of DualLink or check whether another program uses port 17891.
@@ -111,20 +113,20 @@ From PowerShell in this repository:
 The executable is written to `build\DualLink.exe`. Alternatively, use the Framework compiler directly:
 
 ```powershell
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /out:DualLink.exe /win32manifest:DualLink.manifest /r:System.Windows.Forms.dll /r:System.Drawing.dll DualLink.cs
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /optimize+ /target:winexe /out:DualLink.exe /win32manifest:DualLink.manifest /r:System.Windows.Forms.dll /r:System.Drawing.dll DualLink.cs
 ```
 
 Use the `Framework` folder instead of `Framework64` on 32-bit Windows. Include the supplied manifest so protected file writes are not silently redirected by Windows.
 
 ## Validation
 
-Run the isolated setup/restore checks with:
+Run the isolated setup/restore and proxy checks with:
 
 ```powershell
 .\Build.ps1 -Check
 ```
 
-The check creates and removes a temporary registry key under `HKCU\Software\DualLink\SelfTest-*` and leaves scratch files inside `build\setup-checks-*`. It does not change the real IDM or Steam settings.
+The check creates and removes a temporary registry key under `HKCU\Software\DualLink\SelfTest-*` and leaves scratch files inside `build\setup-checks-*`. It does not change the real IDM or Steam settings. The proxy checks use only this PC's loopback addresses.
 
 Local validation for version 1.1:
 
